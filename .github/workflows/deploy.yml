@@ -6,6 +6,8 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -20,12 +22,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Docker Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: dhruvprajapati1508/ec2-nginx:latest
+      - name: Build Docker Image
+        run: |
+          docker build -t dhruvprajapati1508/ec2-nginx:latest .
+
+      - name: Push Docker Image to Docker Hub
+        run: |
+          docker push dhruvprajapati1508/ec2-nginx:latest
 
       - name: Deploy on AWS EC2
         uses: appleboy/ssh-action@v1.2.0
